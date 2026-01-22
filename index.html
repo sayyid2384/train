@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi Kereta Api HTML & CSS</title>
+    <style>
+        /* --- 1. PENGATURAN DASAR & LATAR BELAKANG --- */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #87CEEB; /* Warna langit biru muda */
+            overflow: hidden; /* Supaya tidak ada scrollbar saat kereta lewat */
+            font-family: sans-serif;
+        }
+
+        .pemandangan {
+            position: relative;
+            height: 100vh; /* Tinggi setara layar penuh */
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- 2. ANIMASI (KEYFRAMES) --- */
+        
+        /* Kereta lewat dari kiri ke kanan */
+        @keyframes melaju {
+            0% { transform: translateX(-150%); } /* Mulai di luar layar kiri */
+            100% { transform: translateX(150vw); } /* Berakhir di luar layar kanan */
+        }
+
+        /* Roda berputar */
+        @keyframes putar {
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Asap mengepul ke atas dan menghilang */
+        @keyframes kepul {
+            0% { transform: translateY(0) scale(1); opacity: 0.8; }
+            100% { transform: translateY(-60px) scale(2); opacity: 0; }
+        }
+
+        /* Efek getar biar kereta terlihat nyata */
+        @keyframes guncang {
+            0%, 100% { margin-top: 0px; }
+            50% { margin-top: 2px; }
+        }
+
+        /* --- 3. STRUKTUR KERETA --- */
+
+        .rangkaian-kereta {
+            position: absolute;
+            bottom: 30%; /* Posisi ketinggian kereta */
+            left: 0;
+            display: flex;
+            align-items: flex-end; /* Supaya roda dan badan sejajar bawah */
+            /* Gabungan animasi: melaju 8 detik, guncang 0.2 detik */
+            animation: melaju 8s linear infinite, guncang 0.2s infinite; 
+        }
+
+        /* -- BAGIAN LOKOMOTIF (KEPALA) -- */
+        .lokomotif {
+            position: relative;
+            width: 160px;
+            height: 100px;
+            background-color: #e74c3c; /* Merah */
+            border-radius: 10px 10px 0 0;
+            border: 3px solid #c0392b;
+            z-index: 2;
+        }
+
+        .kabin {
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            width: 70px;
+            height: 140px; /* Lebih tinggi dari mesin depan */
+            background-color: #c0392b; /* Merah tua */
+            border-radius: 10px 10px 0 0;
+            border: 3px solid #922b21;
+        }
+
+        .cerobong {
+            position: absolute;
+            left: 20px;
+            top: -30px;
+            width: 30px;
+            height: 30px;
+            background-color: #333;
+            border-top: 5px solid #000;
+        }
+
+        .jendela {
+            position: absolute;
+            right: 15px;
+            top: -30px; /* Posisi di bagian atas kabin */
+            width: 40px;
+            height: 40px;
+            background-color: #87CEEB; /* Warna kaca */
+            border: 3px solid #fff;
+        }
+
+        /* -- BAGIAN GERBONG (BELAKANG) -- */
+        .gerbong {
+            position: relative;
+            width: 180px;
+            height: 110px;
+            background-color: #f1c40f; /* Kuning */
+            border-radius: 10px 10px 0 0;
+            margin-left: 15px; /* Jarak antar gerbong */
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border: 3px solid #d4ac0d;
+        }
+
+        /* Besi penyambung antar gerbong */
+        .gerbong::before {
+            content: '';
+            position: absolute;
+            left: -18px;
+            bottom: 20px;
+            width: 15px;
+            height: 12px;
+            background-color: #333;
+        }
+
+        .jendela-gerbong {
+            width: 50px;
+            height: 40px;
+            background-color: #87CEEB;
+            border: 3px solid #fff;
+        }
+
+        /* -- BAGIAN RODA -- */
+        .roda-container {
+            position: absolute;
+            bottom: -25px; /* Setengah roda tenggelam di bawah body */
+            left: 10px;
+            display: flex;
+            gap: 15px;
+            z-index: 3; /* Roda di depan body */
+        }
+
+        /* Posisi roda khusus untuk gerbong belakang */
+        .roda-gerbong-posisi {
+            left: 195px; 
+        }
+
+        .roda {
+            width: 50px;
+            height: 50px;
+            background-color: #333; /* Hitam abu */
+            border: 4px solid #999; /* Velg */
+            border-radius: 50%; /* Membuat kotak jadi bulat */
+            position: relative;
+            animation: putar 1s linear infinite; /* Roda berputar */
+        }
+
+        /* Jari-jari roda agar terlihat berputar */
+        .jeruji {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background-color: #999;
+            transform: translateY(-50%);
+        }
+
+        .jeruji.menyilang {
+            transform: translateY(-50%) rotate(90deg);
+        }
+
+        /* -- BAGIAN ASAP -- */
+        .asap-container {
+            position: absolute;
+            top: -60px;
+            left: 30px;
+            z-index: 1;
+        }
+
+        .asap {
+            position: absolute;
+            background-color: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+        }
+
+        /* Animasi asap dengan delay berbeda agar terlihat natural */
+        .asap.satu { animation: kepul 2s infinite 0s; }
+        .asap.dua  { animation: kepul 2s infinite 0.5s; }
+        .asap.tiga { animation: kepul 2s infinite 1.0s; }
+
+        /* -- REL KERETA -- */
+        .rel {
+            position: absolute;
+            bottom: 30%; /* Sama dengan posisi bottom rangkaian kereta */
+            width: 100%;
+            height: 10px;
+            background-color: #555;
+            border-bottom: 5px solid #333;
+        }
+        
+        /* Tanah rumput di bawah rel */
+        .tanah {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 30%;
+            background-color: #4CAF50; /* Hijau rumput */
+            z-index: -1;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="pemandangan">
+        
+        <div class="tanah"></div>
+
+        <div class="rel"></div>
+
+        <div class="rangkaian-kereta">
+            
+            <div class="asap-container">
+                <div class="asap satu"></div>
+                <div class="asap dua"></div>
+                <div class="asap tiga"></div>
+            </div>
+
+            <div class="lokomotif">
+                <div class="cerobong"></div>
+                <div class="kabin">
+                    <div class="jendela"></div>
+                </div>
+            </div>
+
+            <div class="roda-container">
+                <div class="roda">
+                    <div class="jeruji"></div>
+                    <div class="jeruji menyilang"></div>
+                </div>
+                <div class="roda">
+                    <div class="jeruji"></div>
+                    <div class="jeruji menyilang"></div>
+                </div>
+            </div>
+
+            <div class="gerbong">
+                <div class="jendela-gerbong"></div>
+                <div class="jendela-gerbong"></div>
+            </div>
+
+             <div class="roda-container roda-gerbong-posisi">
+                <div class="roda">
+                    <div class="jeruji"></div>
+                    <div class="jeruji menyilang"></div>
+                </div>
+                <div class="roda">
+                    <div class="jeruji"></div>
+                    <div class="jeruji menyilang"></div>
+                </div>
+            </div>
+
+        </div> </div>
+
+</body>
+</html>
